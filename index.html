@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Bar-chart</title>
+  <style>
+    body {
+      margin: 0;
+      background: #5a87b0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden; /* Hide scrollbars that might appear briefly */
+    }
+    svg {
+      width: 100%;
+      height: 400px;
+    }
+    
+    /* Darker + more solid in front, lighter in back */
+    .layer-1 rect { fill: rgb(66, 110, 157); opacity: 0.9; }
+    .layer-2 rect { fill: rgb(61, 105, 150); opacity: 0.7; }
+    .layer-3 rect { fill: rgb(56, 100, 143); opacity: 0.5; }
+    .layer-4 rect { fill: rgb(51, 95, 136); opacity: 0.3; }
+
+    /* 1. Define the "grow" animation */
+    @keyframes grow {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    /* 2. Apply the animation to all rects */
+    svg rect {
+      /* This makes the bars grow up from the bottom */
+      transform-origin: bottom;
+      /* Apply the animation defined above - DURATION CHANGED TO 0.6s */
+      animation: grow 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 800 300" preserveAspectRatio="none">
+    <g class="layer-1"></g>
+    <g class="layer-2" transform="translate(0,20)"></g>
+    <g class="layer-3" transform="translate(0,50)"></g>
+    <g class="layer-4" transform="translate(0,80)"></g>
+  </svg>
+  
+  <script>
+    const svgWidth = 800;
+    const svgHeight = 300;
+    const barWidth = 15;
+    const numBars = Math.floor(svgWidth / barWidth);
+    
+    // Generate smooth random heights using a random walk
+    function generateHeights(maxHeight) {
+      let heights = [];
+      let current = Math.random() * maxHeight * 0.5 + maxHeight * 0.25;
+      for (let i = 0; i < numBars; i++) {
+        const step = (Math.random() - 0.5) * 40;
+        current += step;
+        if (current < 20) current = 20;
+        if (current > maxHeight) current = maxHeight;
+        heights.push(current);
+      }
+      return heights;
+    }
+    
+    // Scale for each layer (closer = taller)
+    const layerScales = {
+      "layer-1": 220, // closest mountains
+      "layer-2": 170,
+      "layer-3": 120,
+      "layer-4": 80  // farthest hills
+    };
+    
+    // Create bars for each layer
+    document.querySelectorAll("svg g").forEach((layer) => {
+      const maxHeight = layerScales[layer.getAttribute("class")];
+      const heights = generateHeights(maxHeight);
+      heights.forEach((h, i) => {
+        const x = i * barWidth;
+        const y = svgHeight - h;
+        
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", x);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", barWidth - 1);
+        rect.setAttribute("height", h);
+        
+        layer.appendChild(rect);
+      });
+    });
+  </script>
+</body>
+</html>
